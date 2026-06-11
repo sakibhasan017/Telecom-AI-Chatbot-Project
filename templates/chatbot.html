@@ -1,0 +1,346 @@
+{% extends "base.html" %} {% set active_page = 'chatbot' %} {% block content %}
+<section class="hero hero-chatbot">
+  <div>
+    <div class="eyebrow">Dataset Assistant</div>
+    <h1>Smart telecom chatbot with analytics</h1>
+    <p>
+      Ask about root causes, hotspots, summary, future risks, improvement ideas,
+      or performance. Use the <strong>+ Estimate Time</strong> button to open
+      the prediction form.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <button class="hero-action" type="button" onclick="openEtaModal()">
+      + Estimate Time
+    </button>
+  </div>
+</section>
+
+<section class="dashboard chatbot-dashboard">
+  <div class="stat-card">
+    <div class="stat-title">Rows</div>
+    <div class="stat-value" id="stat-rows">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-title">Columns</div>
+    <div class="stat-value" id="stat-cols">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-title">ETA MAE</div>
+    <div class="stat-value" id="stat-mae">—</div>
+  </div>
+</section>
+
+<section class="chat-layout">
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div>
+        <h2>Chat</h2>
+        <p>Try the suggested questions or type your own question below.</p>
+      </div>
+
+      <details class="question-menu">
+        <summary class="question-menu-btn">Questions</summary>
+        <div class="question-grid">
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What is the main root cause?')"
+          >
+            Main root cause
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What is the root cause layer 1?')"
+          >
+            Root cause layer 1
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What is the root cause layer 2?')"
+          >
+            Root cause layer 2
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What is the root cause layer 3?')"
+          >
+            Root cause layer 3
+          </button>
+
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which region has the most incidents?')"
+          >
+            Top region
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="
+              askPreset('Which service type has the highest number of faults?')
+            "
+          >
+            Top service
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which client faces the most incidents?')"
+          >
+            Top client
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which site has the most issues?')"
+          >
+            Top site
+          </button>
+
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Compare downtime between regions.')"
+          >
+            Compare regions
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Compare downtime between clients.')"
+          >
+            Compare clients
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Compare downtime between service types.')"
+          >
+            Compare services
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="
+              askPreset('Compare restoration performance between teams.')
+            "
+          >
+            Compare teams
+          </button>
+
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which areas need improvement?')"
+          >
+            Improvement
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What problems are likely to happen again?')"
+          >
+            Future risk
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Provide overall summary of the dataset.')"
+          >
+            Overall summary
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('What is the average downtime?')"
+          >
+            Avg downtime
+          </button>
+
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which tickets take the most time to close?')"
+          >
+            Longest tickets
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('How effective is the ticket handling system?')"
+          >
+            Performance
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="
+              askPreset('What patterns can you detect from this dataset?')
+            "
+          >
+            Patterns
+          </button>
+          <button
+            type="button"
+            class="question-chip"
+            onclick="askPreset('Which fault layer 1 appears most frequently?')"
+          >
+            Fault layer 1
+          </button>
+        </div>
+      </details>
+    </div>
+
+    <div id="chat-box" class="chat-box">
+      <div class="bot-message">
+        Hello! I can explain the dataset, identify hotspots, analyze patterns,
+        and estimate restoration time from incident details.
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Type your question..."
+        autocomplete="off"
+      />
+      <button class="send-btn" type="button" onclick="sendMessage()">
+        Send
+      </button>
+    </div>
+  </div>
+
+  <aside class="insight-panel">
+    <div class="panel-card">
+      <div class="panel-title">Highlights</div>
+      <div id="answer-highlights" class="highlight-list"></div>
+    </div>
+    <div class="panel-card">
+      <div class="panel-title">Chart</div>
+      <canvas id="insightChart" height="220"></canvas>
+    </div>
+  </aside>
+</section>
+
+<section class="results-card">
+  <div class="panel-title">Insight Table</div>
+  <div class="table-wrap">
+    <table id="insight-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<div id="eta-modal" class="modal-backdrop" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3>Estimate Restoration Time</h3>
+        <p>
+          Fill the known ticket fields. The model predicts actual repair
+          duration in hours.
+        </p>
+      </div>
+      <button class="icon-btn" type="button" onclick="closeEtaModal()">
+        ×
+      </button>
+    </div>
+
+    <div class="eta-grid">
+      <div>
+        <label for="eta_severity">Severity</label
+        ><select id="eta_severity" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_client_type">Client Type</label
+        ><select id="eta_client_type" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_client_name">Client Name</label
+        ><select id="eta_client_name" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_service_type">Service Type</label
+        ><select id="eta_service_type" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_from_region">From Region</label
+        ><select id="eta_from_region" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_to_region">To Region</label
+        ><select id="eta_to_region" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_fault_layer_1">Fault Layer 1</label
+        ><select id="eta_fault_layer_1" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_fault_layer_2">Fault Layer 2</label
+        ><select id="eta_fault_layer_2" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_fault_layer_3">Fault Layer 3</label
+        ><select id="eta_fault_layer_3" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_ring_chain">Ring/Chain</label
+        ><select id="eta_ring_chain" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_tt_open_through">TT Open Through</label
+        ><select id="eta_tt_open_through" class="input"></select>
+      </div>
+      <div>
+        <label for="eta_capacity_numeric">Capacity_Numeric</label
+        ><input
+          id="eta_capacity_numeric"
+          class="input"
+          type="number"
+          step="0.01"
+          placeholder="e.g. 12"
+        />
+      </div>
+      <div>
+        <label for="eta_system_datetime">System Date & Time</label
+        ><input id="eta_system_datetime" class="input" type="datetime-local" />
+      </div>
+      <div>
+        <label for="eta_notes">Notes</label
+        ><input
+          id="eta_notes"
+          class="input"
+          type="text"
+          placeholder="Optional ticket note"
+        />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="button" onclick="predictEta()">
+        Predict ETA
+      </button>
+      <button class="btn" type="button" onclick="fillEtaDefaults()">
+        Use common defaults
+      </button>
+    </div>
+
+    <div id="eta-result" class="eta-result">No prediction yet.</div>
+  </div>
+</div>
+{% endblock %} {% block page_scripts %}
+<script>
+  window.APP_SCHEMA = {{ schema | default({'columns': []}, true) | tojson }};
+  window.APP_STATS = {{ stats | default({'rows': 0, 'columns': 0}, true) | tojson }};
+  window.ETA_SCHEMA = {{ eta_schema | default({'defaults': {}, 'trained': false, 'mae': null}, true) | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

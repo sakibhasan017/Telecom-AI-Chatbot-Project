@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecom Search & Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-{{ active_page | default('search') }}">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">FH</div>
+        <div>
+          <div class="brand-title">Fiber@Home</div>
+          <div class="brand-subtitle">Search & Chat</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item {% if active_page == 'search' %}active{% endif %}" href="/">Search</a>
+        <a class="nav-item {% if active_page == 'chatbot' %}active{% endif %}" href="/chatbot">Chatbot</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <h4>Notes</h4>
+        <p>TT No is the unique identifier. Search supports field filters, sorting, counts, aggregations, and MTTR analysis.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>
