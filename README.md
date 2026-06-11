@@ -1,5 +1,7 @@
 # Telecom AI Project
 
+🔴 Live Demo: https://telecom-ai-chatbot-project.onrender.com/
+
 A Flask-based telecom incident exploration platform that helps users search, filter, compare, summarize, and predict restoration time from incident records through a clean web interface.
 
 The project turns a raw telecom incident dataset into a practical operations dashboard. Instead of scanning a large CSV manually, the user can interact with the data through three main modules:
@@ -9,6 +11,16 @@ The project turns a raw telecom incident dataset into a practical operations das
 - **ETA Prediction**
 
 ---
+
+## Data Disclaimer
+
+This project uses a synthetic (demo) telecom incident dataset for demonstration purposes.
+
+- No real operational or customer data is included
+- All TT numbers, SCRIDs, clients, and incidents are artificially generated or anonymized
+- The dataset structure reflects real telecom incident workflows
+- Values are not based on any real-world system or organization
+- The dataset is used solely to demonstrate search, analytics, chatbot, and ETA prediction features
 
 ## What this project does
 
